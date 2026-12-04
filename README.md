@@ -1,5 +1,7 @@
 # AGFE-Net: Sonar Image Target Detection Based on Adaptive Global Feature Enhancement Network
 
+PyTorch implementation of AGFE-Net, a adaptive global feature enhancement network for sonar image target detection.
+
 > Zhen Wang, Shanwen Zhang, Wenzhun Huang, Jianxin Guo, and Leya Zeng,  
 > *"Sonar Image Target Detection Based on Adaptive Global Feature Enhancement Network,"*  
 > IEEE Sensors Journal, vol. 22, no. 2, pp. 1509–1530, Jan. 2022.  
