@@ -4,9 +4,6 @@
 > *"Sonar Image Target Detection Based on Adaptive Global Feature Enhancement Network,"*  
 > IEEE Sensors Journal, vol. 22, no. 2, pp. 1509–1530, Jan. 2022.  
 > DOI: [10.1109/JSEN.2021.3131645](https://doi.org/10.1109/JSEN.2021.3131645)
-
-This repository hosts the open-source implementation of AGFE-Net. It follows the method description in Section III of the paper and is **standalone PyTorch**: no MMDetection, OpenCV or a specific CUDA version is required.
-
 ---
 
 ## Architecture
