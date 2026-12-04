@@ -5,6 +5,8 @@
 > IEEE Sensors Journal, vol. 22, no. 2, pp. 1509–1530, Jan. 2022.  
 > DOI: [10.1109/JSEN.2021.3131645](https://doi.org/10.1109/JSEN.2021.3131645)
 
+This repository hosts the open-source implementation of AGFE-Net. It follows the method description in Section III of the paper and is **standalone PyTorch**: no MMDetection, OpenCV or a specific CUDA version is required.
+
 ---
 
 ## Architecture
@@ -45,7 +47,7 @@ Detailed formulas and design notes: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.m
 ## Installation
 
 ```bash
-git clone https://github.com/<your-account>/AGFE-Net.git
+git clone https://github.com/darkseid-arch/AGFE-Net.git
 cd AGFE-Net
 python -m venv venv && source venv/bin/activate     # Windows: venv\Scripts\activate
 pip install -r requirements.txt
