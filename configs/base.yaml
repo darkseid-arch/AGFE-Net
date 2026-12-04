@@ -1,0 +1,103 @@
+# Shared configuration for AGFE-Net (paper: IEEE Sensors J. 22(2), 2022).
+# See docs/ARCHITECTURE.md for the mapping between config keys and paper equations.
+
+model:
+  backbone:
+    type: ResNetWithSAM
+    layers: [3, 4, 6, 3]          # ResNet-50; use [3, 4, 23, 3] for ResNet-101
+    sam_stages: [3, 4]            # SAM after C6 / C7 (deep stages)
+    sam_reduction: 8              # C' = C / 8 in SAM-Block
+    norm_eval: false
+    pretrained: false             # set true to load torchvision ResNet-50 weights
+    pretrained_path: null
+
+  neck:
+    out_channels: 256
+    msff_reduction: 16            # C' = C / 16 in MSFF-Block
+    msff_dilations: [2, 3, 4]     # receptive fields 5x5 / 7x7 / 9x9
+    background_dilations: [2, 2, 2]
+
+  head:
+    feat_channels: 256
+    num_anchors: 9                # 3 scales x 3 ratios
+    stacked_convs: 4
+    strides: [8, 16, 32]          # P5 / P6 / P7
+    octave_base_scale: 4.0
+    anchor_scales: [1.0, 1.2599, 1.5874]  # 2^(0/3), 2^(1/3), 2^(2/3)
+    anchor_ratios: [0.5, 1.0, 2.0]
+    pos_iou_thr: 0.5
+    neg_iou_thr: 0.4
+    prior_prob: 0.01
+
+loss:
+  alpha: 0.25                     # focal balancing factor
+  gamma: 2.0                      # focusing parameter beta
+  epsilon: 0.1                    # label-smoothing decay factor
+  neg_pos_ratio: 0                # 0 disables hard-negative mining
+  bbox_beta: 0.1111111            # smooth L1 delta = 1/9
+
+test:
+  score_thr: 0.05
+  pre_nms_topk: 1000
+  max_per_img: 100
+  iou_thr: 0.5
+  use_ada_nms: false              # true enables the calibrated Ada-NMS
+  ada_iou_range: [0.3, 0.7]
+  ada_iou_step: 0.05
+
+data:
+  img_size: [608, 608]
+  label_format: coco
+  mean: [0.485, 0.456, 0.406]
+  std: [0.229, 0.224, 0.225]
+  train_pipeline:
+    - type: GaussianDenoise
+      radius: 1.0
+    - type: Resize
+      size: [608, 608]
+    - type: RandomInvert
+      prob: 0.3
+    - type: RandomTranslate
+      max_ratio: 0.1
+      prob: 0.3
+    - type: RandomScale
+      scale_range: [0.9, 1.1]
+      prob: 0.3
+    - type: ColorChannelChange
+      brightness: 0.2
+      contrast: 0.2
+      color: 0.2
+      prob: 0.3
+    - type: Normalize
+      mean: [0.485, 0.456, 0.406]
+      std: [0.229, 0.224, 0.225]
+    - type: ToTensor
+  val_pipeline:
+    - type: GaussianDenoise
+      radius: 1.0
+    - type: Resize
+      size: [608, 608]
+    - type: Normalize
+      mean: [0.485, 0.456, 0.406]
+      std: [0.229, 0.224, 0.225]
+    - type: ToTensor
+
+train:
+  epochs: 100
+  batch_size: 4
+  num_workers: 4
+  seed: 42
+  work_dir: ./work_dirs/agfe_net
+  optimizer:
+    type: SGD
+    lr: 0.01
+    momentum: 0.9
+    weight_decay: 0.0001
+    nesterov: true
+  scheduler:
+    type: MultiStepLR
+    milestones: [60, 90]
+    gamma: 0.1
+  grad_clip: 5.0
+  amp: false
+  resume: null

@@ -1,0 +1,8 @@
+torch>=1.7.1
+numpy>=1.19
+Pillow>=8.0
+PyYAML>=5.4
+tqdm>=4.60
+
+# Optional: only needed for loading torchvision ImageNet-pretrained ResNet weights
+# torchvision>=0.8

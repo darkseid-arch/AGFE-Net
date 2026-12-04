@@ -1,0 +1,19 @@
+# QD-Dataset (side-scan sonar, Imagenex 852), 3 target classes.
+_base_: base.yaml
+
+model:
+  head:
+    num_classes: 3
+
+data:
+  img_dir: data/QD-Dataset/train
+  ann_file: data/QD-Dataset/train/annotations.json
+  val_img_dir: data/QD-Dataset/test
+  val_ann_file: data/QD-Dataset/test/annotations.json
+  class_names:
+    - airplane
+    - ship
+    - human_body
+
+train:
+  work_dir: ./work_dirs/agfe_net_qd

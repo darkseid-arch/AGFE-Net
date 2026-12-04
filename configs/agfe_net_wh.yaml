@@ -1,0 +1,24 @@
+# WH-Dataset (forward-looking sonar, Tritech Gemini 1200i), 8 target classes.
+_base_: base.yaml
+
+model:
+  head:
+    num_classes: 8
+
+data:
+  img_dir: data/WH-Dataset/train
+  ann_file: data/WH-Dataset/train/annotations.json
+  val_img_dir: data/WH-Dataset/test
+  val_ann_file: data/WH-Dataset/test/annotations.json
+  class_names:
+    - cube
+    - sphere
+    - cylinder
+    - human_body
+    - tire
+    - circle_cage
+    - square_cage
+    - metal_bucket
+
+train:
+  work_dir: ./work_dirs/agfe_net_wh
