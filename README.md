@@ -1,14 +1,16 @@
-# AGFE-Net: Sonar Image Target Detection Based on Adaptive Global Feature Enhancement Network
+# AGFE-Net: Adaptive Global Feature Enhancement
 
-PyTorch implementation of AGFE-Net, a adaptive global feature enhancement network for sonar image target detection.
+Official PyTorch implementation of **AGFE-Net** for sonar image target detection.
 
-> Zhen Wang, Shanwen Zhang, Wenzhun Huang, Jianxin Guo, and Leya Zeng,  
-> *"Sonar Image Target Detection Based on Adaptive Global Feature Enhancement Network,"*  
-> IEEE Sensors Journal, vol. 22, no. 2, pp. 1509–1530, Jan. 2022.  
-> DOI: [10.1109/JSEN.2021.3131645](https://doi.org/10.1109/JSEN.2021.3131645)
----
+> Zhen Wang, Shanwen Zhang, Wenzhun Huang, Jianxin Guo and Leya Zeng. **Sonar Image Target Detection Based on Adaptive Global Feature Enhancement Network**. IEEE Sensors Journal, 22(2), 1509-1530, 2022. [Paper](https://doi.org/10.1109/JSEN.2021.3131645).
 
-## Architecture
+[Overview](#overview) | [Method](#method) | [Installation](#installation) | [Data Preparation](#data-preparation) | [Training](#training) | [Evaluation](#evaluation) | [Inference](#inference) | [Repository Structure](#repository-structure) | [Validation](#validation) | [Reported Results](#reported-results) | [Citation](#citation) | [License](#license)
+
+## Overview
+
+AGFE-Net combines multi-scale feature fusion, self-attention, bidirectional feature aggregation and adaptive suppression for sonar target detection.
+
+## Method
 
 ```mermaid
 flowchart TB
@@ -41,7 +43,11 @@ flowchart TB
 
 Detailed formulas and design notes: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
----
+### Configuration notes
+
+- The backbone expects 3-channel input; single-channel sonar images are converted to RGB by the dataset pipeline.
+- SAM-Block is applied after C6/C7 by default. Its attention matrix is `N×N` in the spatial resolution, so enabling it on C5 (76×76) is possible but memory-hungry; adjust `sam_stages` in the config if needed.
+- Ada-NMS needs calibration on the target dataset; without a calibration file it falls back to a density-based 0.3–0.7 heuristic.
 
 ## Installation
 
@@ -54,9 +60,7 @@ pip install -r requirements.txt
 
 Verified with Python 3.10+ and PyTorch 2.x (CPU and CUDA). The paper used PyTorch 1.7.1 / CUDA 11.0 / MMDetection; the APIs used here are compatible with both.
 
----
-
-## Dataset preparation
+## Data Preparation
 
 Both sonar datasets are expected as images + labels in one of two formats:
 
@@ -79,8 +83,6 @@ python scripts/prepare_dataset.py \
 
 `--format voc` (Pascal VOC XML) is also supported. See [`docs/DATASET.md`](docs/DATASET.md) for class lists, dataset statistics and the YOLO-label alternative that skips conversion.
 
----
-
 ## Training
 
 ```bash
@@ -92,8 +94,6 @@ python tools/train.py --config configs/agfe_net_qd.yaml
 Key hyperparameters can be overridden in the YAML files: input size (608×608), batch size, optimizer (SGD, lr 0.01), milestones, anchor settings, and loss weights. Checkpoints are written to `work_dirs/agfe_net_wh/` (`latest.pth`, `best.pth`).
 
 Resume training with `--resume work_dirs/agfe_net_wh/latest.pth`.
-
----
 
 ## Evaluation
 
@@ -117,9 +117,7 @@ python tools/test.py --config configs/agfe_net_wh.yaml \
   --use-ada-nms --ada-nms-path work_dirs/agfe_net_wh/ada_nms.pth
 ```
 
----
-
-## Single-image inference
+## Inference
 
 ```bash
 python tools/demo.py \
@@ -129,30 +127,7 @@ python tools/demo.py \
   --out demo_result.png
 ```
 
----
-
-## Reported results (WH-Dataset, from the paper)
-
-| Method       |  Precision |     Recall |         F1 |   Avg. IoU |         AP |        mAP |       FPS |
-| ------------ | ---------: | ---------: | ---------: | ---------: | ---------: | ---------: | --------: |
-| Faster R-CNN |          – |          – |          – |          – |          – |     0.8153 |         – |
-| SSD          |          – |          – |          – |          – |          – |     0.8456 |         – |
-| YOLOv5       |          – |          – |          – |          – |          – |     0.8715 |         – |
-| **AGFE-Net** | **0.9615** | **0.9532** | **0.9567** | **0.9574** | **0.9604** | **0.9683** | **67.28** |
-
----
-
-## Tests
-
-```bash
-python -m unittest discover -s tests -v
-```
-
-Checks tensor shapes for every network block, anchor generation, NMS and the SAM identity initialization.
-
----
-
-## Repository layout
+## Repository Structure
 
 ```
 AGFE-Net/
@@ -174,7 +149,24 @@ AGFE-Net/
 └── requirements.txt
 ```
 
----
+## Validation
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Checks tensor shapes for every network block, anchor generation, NMS and the SAM identity initialization.
+
+## Reported Results
+
+| Method       |  Precision |     Recall |         F1 |   Avg. IoU |         AP |        mAP |       FPS |
+| ------------ | ---------: | ---------: | ---------: | ---------: | ---------: | ---------: | --------: |
+| Faster R-CNN |          – |          – |          – |          – |          – |     0.8153 |         – |
+| SSD          |          – |          – |          – |          – |          – |     0.8456 |         – |
+| YOLOv5       |          – |          – |          – |          – |          – |     0.8715 |         – |
+| **AGFE-Net** | **0.9615** | **0.9532** | **0.9567** | **0.9574** | **0.9604** | **0.9683** | **67.28** |
+
+These are paper-reported results, not measurements from this documentation update.
 
 ## Citation
 
@@ -191,11 +183,6 @@ AGFE-Net/
 }
 ```
 
----
+## License
 
-## Notes
-
-- The backbone expects 3-channel input; single-channel sonar images are converted to RGB by the dataset pipeline.
-- SAM-Block is applied after C6/C7 by default. Its attention matrix is `N×N` in the spatial resolution, so enabling it on C5 (76×76) is possible but memory-hungry; adjust `sam_stages` in the config if needed.
-- Ada-NMS needs calibration on the target dataset; without a calibration file it falls back to a density-based 0.3–0.7 heuristic.
-- This code is released under the [MIT License](LICENSE). If you use it in academic work, please cite the paper above.
+This project is released under the [MIT License](LICENSE).
