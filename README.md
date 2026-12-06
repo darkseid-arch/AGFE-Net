@@ -2,7 +2,7 @@
 
 Official PyTorch implementation of **AGFE-Net** for sonar image target detection.
 
-> Zhen Wang, Shanwen Zhang, Wenzhun Huang, Jianxin Guo and Leya Zeng. **Sonar Image Target Detection Based on Adaptive Global Feature Enhancement Network**. IEEE Sensors Journal, 22(2), 1509-1530, 2022. [Paper](https://doi.org/10.1109/JSEN.2021.3131645).
+> Zhen Wang, Shanwen Zhang, Wenzhun Huang, Jianxin Guo and Leya Zeng. **Sonar Image Target Detection Based on Adaptive Global Feature Enhancement Network**. IEEE Sensors Journal, 22(2), 1509-1530, 2022.
 
 [Overview](#overview) | [Method](#method) | [Installation](#installation) | [Data Preparation](#data-preparation) | [Training](#training) | [Evaluation](#evaluation) | [Inference](#inference) | [Repository Structure](#repository-structure) | [Validation](#validation) | [Reported Results](#reported-results) | [Citation](#citation) | [License](#license)
 
