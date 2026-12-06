@@ -4,11 +4,25 @@ Official PyTorch implementation of **AGFE-Net** for sonar image target detection
 
 > Zhen Wang, Shanwen Zhang, Wenzhun Huang, Jianxin Guo and Leya Zeng. **Sonar Image Target Detection Based on Adaptive Global Feature Enhancement Network**. IEEE Sensors Journal, 22(2), 1509-1530, 2022.
 
-[Overview](#overview) | [Method](#method) | [Installation](#installation) | [Data Preparation](#data-preparation) | [Training](#training) | [Evaluation](#evaluation) | [Inference](#inference) | [Repository Structure](#repository-structure) | [Validation](#validation) | [Reported Results](#reported-results) | [Citation](#citation) | [License](#license)
+[Overview](#overview) | [Demo](#interactive-demo) | [Method](#method) | [Installation](#installation) | [Data Preparation](#data-preparation) | [Training](#training) | [Evaluation](#evaluation) | [Inference](#inference) | [Repository Structure](#repository-structure) | [Validation](#validation) | [Reported Results](#reported-results) | [Citation](#citation) | [License](#license)
 
 ## Overview
 
 AGFE-Net combines multi-scale feature fusion, self-attention, bidirectional feature aggregation and adaptive suppression for sonar target detection.
+
+### Interactive demo
+
+Run a synthetic demonstration without datasets or pretrained weights:
+
+```bash
+python demo.py
+```
+
+Open `outputs/demo/index.html` for interactive controls. See [DEMO.md](DEMO.md) for installation, configuration and output details. A ready-made [offline report](demo.html) can be downloaded and opened locally.
+
+![AGFE-Net synthetic demo preview](demo_preview.png)
+
+This example runs the repository model with synthetic demo settings; it does not report real-data accuracy or robustness.
 
 ## Method
 
