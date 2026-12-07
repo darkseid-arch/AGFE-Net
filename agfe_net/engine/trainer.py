@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import torch
+from gpu_runtime import Precision, floats, require_device
 import torch.nn as nn
 
 from ..utils.misc import AverageMeter, save_checkpoint, setup_logger
@@ -62,9 +63,7 @@ class Trainer:
         self.val_loader = val_loader
         self.class_names = list(class_names)
         self.work_dir = work_dir
-        self.device = torch.device(
-            device or ("cuda" if torch.cuda.is_available() else "cpu")
-        )
+        self.device = require_device(device or "auto")
         self.model.to(self.device)
 
         train_cfg = cfg.train
@@ -74,7 +73,7 @@ class Trainer:
         self.amp = bool(train_cfg.get("amp", False)) and self.device.type == "cuda"
         self.scaler = torch.amp.GradScaler("cuda", enabled=self.amp)
         self.logger = setup_logger(log_file=f"{work_dir}/train.log")
-        self.best_map = 0.0
+        self.best_map = -float("inf")
 
     def _batch_to_device(self, batch):
         imgs, gt_bboxes, gt_labels, metas = batch
@@ -136,10 +135,15 @@ class Trainer:
 
             ckpt = load_checkpoint(self.model, self.optimizer, resume)
             self.start_epoch = ckpt.get("epoch", 0) + 1
+            if "scheduler" in ckpt:self.scheduler.load_state_dict(ckpt["scheduler"])
+            if ckpt.get("scaler") and self.amp:self.scaler.load_state_dict(ckpt["scaler"])
+            self.best_map = ckpt.get("best_map", self.best_map)
         else:
             self.start_epoch = 1
 
         for epoch in range(self.start_epoch, epochs + 1):
+            from ..utils.misc import seed_everything
+            seed_everything(self.cfg.train.seed + epoch)
             stats = self.train_one_epoch(epoch)
             metrics = self.validate(epoch)
             checkpoint = {
@@ -148,6 +152,8 @@ class Trainer:
                 "optimizer": self.optimizer.state_dict(),
                 "metrics": metrics,
                 "config": self.cfg.to_dict(),
+                "scheduler": self.scheduler.state_dict(), "scaler": self.scaler.state_dict(),
+                "best_map": max(self.best_map, metrics.get("map", -float("inf"))),
             }
             save_checkpoint(checkpoint, self.work_dir, "latest.pth")
             if metrics.get("map", 0.0) > self.best_map:
