@@ -63,6 +63,10 @@ Detailed formulas and design notes: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.m
 - SAM-Block is applied after C6/C7 by default. Its attention matrix is `N×N` in the spatial resolution, so enabling it on C5 (76×76) is possible but memory-hungry; adjust `sam_stages` in the config if needed.
 - Ada-NMS needs calibration on the target dataset; without a calibration file it falls back to a density-based 0.3–0.7 heuristic.
 
+## GPU training and validation
+
+See [GPU.md](GPU.md) for CUDA wheel installation, device diagnostics, dataset requirements, smaller-batch starting profiles, training/validation commands and memory troubleshooting. The shared entry points are `python gpu.py doctor`, `python gpu.py train ...` and `python gpu.py validate ...`. This GPU update was statically reviewed; no local model training or GPU execution was performed.
+
 ## Installation
 
 ```bash
@@ -72,7 +76,7 @@ python -m venv venv && source venv/bin/activate     # Windows: venv\Scripts\acti
 pip install -r requirements.txt
 ```
 
-Verified with Python 3.10+ and PyTorch 2.x (CPU and CUDA). The paper used PyTorch 1.7.1 / CUDA 11.0 / MMDetection; the APIs used here are compatible with both.
+This maintained release targets Python 3.10+ and PyTorch 2.4+. The historical paper environment was PyTorch 1.7.1 / CUDA 11.0 / MMDetection. See GPU.md for the current software profile and validation limits.
 
 ## Data Preparation
 

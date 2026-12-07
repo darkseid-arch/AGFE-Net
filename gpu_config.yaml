@@ -1,0 +1,10 @@
+_base_: configs/agfe_net_wh.yaml
+train:
+  batch_size: 2
+  num_workers: 0
+  amp: false
+data:
+  img_dir: data/WH-Dataset/train/images
+  ann_file: data/WH-Dataset/train/annotations.json
+  val_img_dir: data/WH-Dataset/val/images
+  val_ann_file: data/WH-Dataset/val/annotations.json

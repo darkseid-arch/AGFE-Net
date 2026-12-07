@@ -1,4 +1,4 @@
-torch>=1.7.1
+torch>=2.4,<3
 numpy>=1.19
 Pillow>=8.0
 PyYAML>=5.4
