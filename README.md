@@ -26,22 +26,6 @@ This example runs the repository model with synthetic demo settings; it does not
 
 ## Method
 
-```mermaid
-flowchart TB
-    A[Sonar image] --> B[ResNet-50 + SAM-Block<br/>C4 / C5 / C6 / C7]
-    B --> C[MSFF-Block<br/>dilated 2,3,4]
-    C --> D[Bi-FPN]
-    D --> D1[Target path: top-down FPN]
-    D --> D2[Background path: bottom-up dilated]
-    D1 --> E[GPP-Block<br/>1x1, 2x2, 4x4, 6x6 pooling]
-    D2 --> E
-    E --> F[AFF / FAF-Block<br/>1-D conv channel attention]
-    F --> G[P5 / P6 / P7<br/>76x76 / 38x38 / 19x19]
-    G --> H[Dense detection head<br/>cls + bbox]
-    H --> I[(Ada-)NMS]
-    I --> J[Detection boxes + classes]
-```
-
 ### Where each paper block lives
 
 | Paper section        | Module                  | File                                     | Key idea                                                                       |
