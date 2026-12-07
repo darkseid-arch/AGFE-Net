@@ -61,7 +61,7 @@ def save_checkpoint(state: dict, out_dir: str, filename: str = "latest.pth", bes
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / filename
     torch.save(state, path)
-    if best:
+    if best and path.resolve() != (out_dir / "best.pth").resolve():
         shutil.copyfile(path, out_dir / "best.pth")
     return path
 
